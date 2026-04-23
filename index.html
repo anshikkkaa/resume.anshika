@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Parser AI | Simple & Fast</title>
+    <meta name="description" content="A simple, browser-based resume parser for students and developers. Extract Name, Email, Phone, Skills, and Education instantly.">
+    <style>
+        /* 
+           DESIGN SYSTEM
+           - Primary Color: #6366f1 (Indigo)
+           - Background: Dark Gradient
+           - Typography: Outfit (Google Font)
+        */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Container styling with Glassmorphism */
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 400;
+            color: var(--text-dim);
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 15px;
+            color: var(--text-main);
+            font-size: 1rem;
+            resize: none;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-parse {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-parse:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-parse:active {
+            transform: translateY(0);
+        }
+
+        /* Results Section */
+        .results-section {
+            margin-top: 40px;
+            display: none; /* Hidden by default */
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: #064e3b;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        pre {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid var(--glass-border);
+            color: #a5f3fc; /* Cyan-ish for JSON look */
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Resume Parser AI</h1>
+        <p class="subtitle">Extract structured data from any resume text instantly. <br> <a href="portfolio.html" style="color: var(--primary); font-size: 0.9rem; text-decoration: none;">View My Portfolio &rarr;</a></p>
+
+        <div class="input-group">
+            <label for="resumeInput">Paste Resume Text Below</label>
+            <textarea id="resumeInput" placeholder="Anshika&#10;Email: anshikaaa239@gmail.com&#10;Phone: 8368417058&#10;Skills: JavaScript, HTML, CSS&#10;Education: B.Tech Computer Science"></textarea>
+        </div>
+
+        <button class="btn-parse" onclick="parseResume()">
+            <span>Parse Resume</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        </button>
+
+        <div id="resultsSection" class="results-section">
+            <div class="results-header">
+                <h3>Extracted JSON</h3>
+                <span class="badge">Success</span>
+            </div>
+            <pre id="jsonOutput"></pre>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Resume Parser Tool • Created by <b>Anshika</b> • <a href="mailto:anshikaaa239@gmail.com" style="color: var(--text-dim); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.2);">anshikaaa239@gmail.com</a> • 8368417058
+    </footer>
+
+    <script>
+        /**
+         * Main function to trigger the parsing logic
+         */
+        function parseResume() {
+            // 1. Get the input text from the textarea
+            const resumeInput = document.getElementById('resumeInput');
+            const resumeText = resumeInput.value;
+
+            if (!resumeText.trim()) {
+                alert("Please paste some resume text first!");
+                return;
+            }
+
+            // 2. Call extraction functions
+            const extractedData = {
+                name: extractName(resumeText),
+                email: extractEmail(resumeText),
+                phone: extractPhone(resumeText),
+                skills: extractSkills(resumeText),
+                education: extractEducation(resumeText)
+            };
+
+            // 3. Display the results
+            const outputElement = document.getElementById('jsonOutput');
+            const resultsSection = document.getElementById('resultsSection');
+
+            // Format JSON with 2-space indentation
+            outputElement.textContent = JSON.stringify(extractedData, null, 2);
+            
+            // Show the results section
+            resultsSection.style.display = 'block';
+            
+            // Smooth scroll to results so user sees the output
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /**
+         * Extracts the Name
+         * Strategy: Usually the first non-empty line of a resume is the person's name.
+         */
+        function extractName(text) {
+            const lines = text.trim().split('\n');
+            return lines[0] ? lines[0].trim() : "Not found";
+        }
+
+        /**
+         * Extracts Email using Regular Expression
+         */
+        function extractEmail(text) {
+            // This regex looks for patterns like user@domain.com
+            const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+            const matches = text.match(emailRegex);
+            return matches ? matches[0] : "Not found";
+        }
+
+        /**
+         * Extracts Phone Number using Regular Expression
+         * This matches 10-digit numbers or common formats like (123) 456-7890
+         */
+        function extractPhone(text) {
+            const phoneRegex = /(\d{10})|(\(\d{3}\)\s*\d{3}[-\s]*\d{4})|(\d{3}-\d{3}-\d{4})/g;
+            const matches = text.match(phoneRegex);
+            return matches ? matches[0] : "Not found";
+        }
+
+        /**
+         * Extracts Skills
+         * Strategy: Look for headers like 'Skills:' and split the following text by commas.
+         */
+        function extractSkills(text) {
+            // Regex to find "Skills:" or "Technical Skills:" followed by any text until the newline
+            const skillsRegex = /(?:Skills|Technical Skills|Core Competencies):\s*(.*)/i;
+            const match = text.match(skillsRegex);
+            
+            if (match && match[1]) {
+                // Split the string by comma and remove extra spaces from each skill
+                return match[1].split(',').map(skill => skill.trim()).filter(s => s !== "");
+            }
+            return [];
+        }
+
+        /**
+         * Extracts Education
+         * Strategy: Look for "Education:" header or common degree abbreviations.
+         */
+        function extractEducation(text) {
+            const eduRegex = /(?:Education|Qualification|Degree):\s*(.*)/i;
+            const match = text.match(eduRegex);
+            
+            if (match && match[1]) {
+                return match[1].trim();
+            }
+
+            // Fallback: If no header, look for common degree names in the text
+            const commonDegrees = ["B.Tech", "M.Tech", "B.S", "M.S", "Bachelor", "Master", "PhD", "University"];
+            for (let degree of commonDegrees) {
+                if (text.includes(degree)) {
+                    const lines = text.split('\n');
+                    const eduLine = lines.find(line => line.includes(degree));
+                    return eduLine ? eduLine.trim() : "Not found";
+                }
+            }
+
+            return "Not found";
+        }
+    </script>
+</body>
+</html>
